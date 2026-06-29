@@ -6,6 +6,8 @@ These are placeholder interfaces for real integrations later.
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass
 
+from team_orchestrator.observability import traceable_tool
+
 
 @dataclass
 class ToolResult:
@@ -24,6 +26,7 @@ class StakeholderInterviewTool:
     """Tool for conducting stakeholder interviews."""
 
     @staticmethod
+    @traceable_tool("po.tool.stakeholder_interview")
     def conduct_interview(stakeholder_name: str, context: str) -> ToolResult:
         """
         Conduct a conversational interview with a stakeholder.
@@ -65,6 +68,7 @@ class RequirementsStructuringTool:
     """Tool for structuring raw requirements."""
 
     @staticmethod
+    @traceable_tool("po.tool.requirements_structuring")
     def extract_requirements(raw_text: str) -> ToolResult:
         """
         Extract and structure requirements from raw text.
@@ -107,6 +111,7 @@ class AmbiguityDetectionTool:
     """Tool for detecting ambiguous or unmeasurable requirements."""
 
     @staticmethod
+    @traceable_tool("po.tool.ambiguity_detection")
     def detect_ambiguities(requirements: List[Dict[str, Any]]) -> ToolResult:
         """
         Detect vague or unmeasurable requirements.
@@ -143,6 +148,7 @@ class ConflictDetectionTool:
     """Tool for detecting contradictions in requirements."""
 
     @staticmethod
+    @traceable_tool("po.tool.conflict_detection")
     def detect_conflicts(requirements: List[Dict[str, Any]]) -> ToolResult:
         """
         Detect contradictory or conflicting requirements.
@@ -183,6 +189,7 @@ class StoryGenerationTool:
     """Tool for generating user stories from requirements."""
 
     @staticmethod
+    @traceable_tool("po.tool.story_generation")
     def generate_stories(
         requirements: List[Dict[str, Any]],
         themes: Optional[List[str]] = None,
@@ -236,6 +243,7 @@ class AcceptanceCriteriaTool:
     """Tool for enriching stories with detailed acceptance criteria."""
 
     @staticmethod
+    @traceable_tool("po.tool.acceptance_criteria")
     def enrich_with_bdd_criteria(stories: List[Dict[str, Any]]) -> ToolResult:
         """
         Enrich stories with Given/When/Then acceptance criteria.
@@ -292,6 +300,7 @@ class PrioritizationTool:
     """Tool for prioritizing stories by business value and effort."""
 
     @staticmethod
+    @traceable_tool("po.tool.prioritization")
     def score_and_prioritize(stories: List[Dict[str, Any]]) -> ToolResult:
         """
         Score stories by business value and effort to determine priority.
@@ -344,6 +353,7 @@ class BacklogGroomingTool:
     """Tool for ordering and grouping stories into themes."""
 
     @staticmethod
+    @traceable_tool("po.tool.backlog_grooming")
     def groom_backlog(
         stories: List[Dict[str, Any]],
         max_stories_per_sprint: int = 10,
@@ -405,6 +415,7 @@ class JiraPopulationTool:
     """Tool for writing stories to Jira."""
 
     @staticmethod
+    @traceable_tool("po.tool.jira_population")
     def create_jira_tickets(
         backlog: List[Dict[str, Any]],
         project_key: str = "PRODUCT",

@@ -18,7 +18,14 @@ from typing import Any, Dict, List
 from em_agent_workspace.agents import EMWorkflowState, compile_em_workflow_web
 
 from team_contracts.schemas import UserStory
-from team_orchestrator import ContextStore, Event, EventBus, EventSeverity, EventType
+from team_orchestrator import (
+    ContextStore,
+    Event,
+    EventBus,
+    EventSeverity,
+    EventType,
+    workflow_trace_config,
+)
 
 from .session import EMSessionState
 
@@ -41,8 +48,8 @@ def _get_compiled():
     return _compiled
 
 
-def _config(session_id: str) -> Dict[str, Any]:
-    return {"configurable": {"thread_id": session_id}}
+def _config(session_id: str, phase: str = None) -> Dict[str, Any]:
+    return workflow_trace_config("em", session_id, "web", phase=phase)
 
 
 def _points_to_complexity(points: Any) -> str:
@@ -165,7 +172,7 @@ def _run_until_interrupt(
             input_stories=to_user_stories(story_dicts),
             web_mode=True,
         )
-        for step in compiled.stream(initial, _config(session.session_id)):
+        for step in compiled.stream(initial, _config(session.session_id, phase="run")):
             for node_name in step.keys():
                 session.current_node = node_name
                 if node_name not in session.completed_nodes:
@@ -185,7 +192,7 @@ def approve(
 ) -> None:
     """Resume the paused workflow with the sprint approved and publish the plan."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="approve")
 
     compiled.update_state(config, {"sprint_approved": True})
     final = compiled.invoke(None, config)
@@ -224,7 +231,7 @@ def approve(
 def reject(session: EMSessionState, feedback: str) -> None:
     """Resume the workflow back through sprint composition with feedback applied."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="reject")
 
     compiled.update_state(
         config,
@@ -237,7 +244,7 @@ def reject(session: EMSessionState, feedback: str) -> None:
 def _resume_after_reject(session: EMSessionState) -> None:
     try:
         compiled = _get_compiled()
-        config = _config(session.session_id)
+        config = _config(session.session_id, phase="rerun")
         for step in compiled.stream(None, config):
             for node_name in step.keys():
                 session.current_node = node_name

@@ -1,6 +1,7 @@
 """LangGraph workflow for Frontend Agent."""
 
 from langgraph.graph import StateGraph, END
+from team_orchestrator.observability import workflow_trace_config
 from .state import FrontendWorkflowState
 from .nodes import (
     ux_handoff_intake,
@@ -238,7 +239,10 @@ def run_frontend_workflow(
         print("="*80)
 
     # Execute the workflow
-    final_state = compiled_workflow.invoke(initial_state)
+    final_state = compiled_workflow.invoke(
+        initial_state,
+        workflow_trace_config("frontend", "cli", "cli", phase="run"),
+    )
 
     if verbose:
         print("\n" + "="*80)

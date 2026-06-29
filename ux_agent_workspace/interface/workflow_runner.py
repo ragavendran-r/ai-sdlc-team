@@ -18,7 +18,14 @@ from typing import Any, Dict, List
 from ux_agent_workspace.agents import UXWorkflowState, compile_ux_workflow_web
 
 from team_contracts.schemas import UserStory
-from team_orchestrator import ContextStore, Event, EventBus, EventSeverity, EventType
+from team_orchestrator import (
+    ContextStore,
+    Event,
+    EventBus,
+    EventSeverity,
+    EventType,
+    workflow_trace_config,
+)
 
 from .session import UXSessionState, persist
 
@@ -40,8 +47,8 @@ def _get_compiled():
     return _compiled
 
 
-def _config(session_id: str) -> Dict[str, Any]:
-    return {"configurable": {"thread_id": session_id}}
+def _config(session_id: str, phase: str = None) -> Dict[str, Any]:
+    return workflow_trace_config("ux", session_id, "web", phase=phase)
 
 
 def sprint_plan_stories(sprint_plan: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -178,7 +185,7 @@ def _run_until_interrupt(
             web_mode=True,
         )
         last_state = None
-        for step in compiled.stream(initial, _config(session.session_id)):
+        for step in compiled.stream(initial, _config(session.session_id, phase="run")):
             for node_name, node_output in step.items():
                 session.current_node = node_name
                 if node_name not in session.completed_nodes:
@@ -207,7 +214,7 @@ def approve(
 ) -> None:
     """Resume the paused workflow with briefs approved and publish the handoff."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="approve")
 
     compiled.update_state(config, {"briefs_approved": True})
     final = compiled.invoke(None, config)
@@ -249,7 +256,7 @@ def approve(
 def reject(session: UXSessionState, feedback: str) -> None:
     """Resume the workflow back through wireframe briefs with feedback applied."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="reject")
 
     compiled.update_state(
         config,
@@ -263,7 +270,7 @@ def reject(session: UXSessionState, feedback: str) -> None:
 def _resume_after_reject(session: UXSessionState) -> None:
     try:
         compiled = _get_compiled()
-        config = _config(session.session_id)
+        config = _config(session.session_id, phase="rerun")
         last_state = None
         for step in compiled.stream(None, config):
             for node_name, node_output in step.items():

@@ -16,7 +16,14 @@ from typing import Any, Dict, List
 
 from po_agent_workspace.agents import PoWorkflowState, compile_po_workflow_web
 
-from team_orchestrator import ContextStore, Event, EventBus, EventSeverity, EventType
+from team_orchestrator import (
+    ContextStore,
+    Event,
+    EventBus,
+    EventSeverity,
+    EventType,
+    workflow_trace_config,
+)
 
 from .session import SessionState
 
@@ -35,8 +42,8 @@ def _get_compiled():
     return _compiled
 
 
-def _config(session_id: str) -> Dict[str, Any]:
-    return {"configurable": {"thread_id": session_id}}
+def _config(session_id: str, phase: str = None) -> Dict[str, Any]:
+    return workflow_trace_config("po", session_id, "web", phase=phase)
 
 
 def _extract_flag_strings(state_values: Dict[str, Any]) -> tuple:
@@ -86,7 +93,7 @@ def _run_until_interrupt(session: SessionState) -> None:
             interview_notes=session.raw_input,
             web_mode=True,
         )
-        for step in compiled.stream(initial, _config(session.session_id)):
+        for step in compiled.stream(initial, _config(session.session_id, phase="run")):
             # Each streamed step is {node_name: state_update}.
             for node_name in step.keys():
                 session.current_node = node_name
@@ -113,7 +120,7 @@ def approve(
 ) -> None:
     """Resume the paused workflow with approved stories and publish the backlog."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="approve")
 
     compiled.update_state(
         config,
@@ -151,7 +158,7 @@ def approve(
 def reject(session: SessionState, feedback: str) -> None:
     """Resume the workflow back through story generation with feedback applied."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="reject")
 
     compiled.update_state(
         config,
@@ -166,7 +173,7 @@ def reject(session: SessionState, feedback: str) -> None:
 def _resume_after_reject(session: SessionState) -> None:
     try:
         compiled = _get_compiled()
-        config = _config(session.session_id)
+        config = _config(session.session_id, phase="rerun")
         for step in compiled.stream(None, config):
             for node_name in step.keys():
                 session.current_node = node_name

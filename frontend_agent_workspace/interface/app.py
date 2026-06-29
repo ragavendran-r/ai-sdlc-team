@@ -204,6 +204,8 @@ async def session_approve(session_id: str, request: Request) -> JSONResponse:
     session = sessions.get(session_id)
     if session is None:
         return JSONResponse({"error": "not found"}, status_code=404)
+    if session.status != "awaiting_review":
+        return JSONResponse({"error": "session not ready for approval"}, status_code=400)
     try:
         await run_in_threadpool(workflow_runner.approve, session, context_store, event_bus)
     except Exception as exc:
