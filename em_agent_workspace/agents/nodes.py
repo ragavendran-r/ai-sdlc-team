@@ -2,6 +2,7 @@
 
 import os
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
 from .state import EMWorkflowState
 from .tools import ContextStoreTool, JiraIntegrationTool
@@ -22,6 +23,8 @@ from team_contracts.schemas import (
     Blocker,
     BlockerType,
 )
+
+load_dotenv()
 
 llm = ChatAnthropic(
     model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"),

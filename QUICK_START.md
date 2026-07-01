@@ -49,6 +49,42 @@ The demo starts four browser-based workspaces automatically:
 
 Press Ctrl+C in the terminal to stop all servers.
 
+### Sample PO Meeting Notes
+
+Use this sample in the PO workspace to test story generation:
+
+```text
+Meeting notes: Account Access Improvements
+
+Attendees: Product Owner, Support Lead, Engineering Manager, Security Lead
+
+Customers are struggling with account access and password recovery. Support is
+seeing about 35 tickets per week related to forgotten passwords, locked
+accounts, and confusion around whether they should use email login or Google
+login.
+
+Key needs:
+- Users should be able to sign up and log in with email and password.
+- Users should also be able to log in with Google.
+- Password reset should be self-service and completed through an emailed link.
+- The login page should clearly explain available login methods.
+- Users should see helpful error messages when credentials are incorrect.
+- Accounts should lock temporarily after repeated failed login attempts.
+- Login should usually complete in under 2 seconds.
+- Admins need a way to see recent failed login attempts for security review.
+
+Open questions:
+- Should GitHub login be supported now or later?
+- How long should accounts remain locked?
+- Do we need MFA in this release?
+- What exact security events should admins be able to audit?
+
+Priority:
+Email/password login and password reset are required for MVP. Google login is
+high priority but can follow if needed. Admin audit visibility is important for
+security but not required before first release.
+```
+
 ## Explore Results (2 minutes)
 
 ```bash
