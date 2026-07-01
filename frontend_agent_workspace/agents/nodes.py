@@ -3,11 +3,14 @@
 import json
 import os
 from anthropic import Anthropic
+from dotenv import load_dotenv
 from .state import FrontendWorkflowState
 from .tools import (
     DesignSystemTool,
     CodeGenerationTool,
 )
+
+load_dotenv()
 
 LLM = Anthropic()
 MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")

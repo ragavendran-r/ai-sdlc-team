@@ -20,10 +20,10 @@ from starlette.concurrency import run_in_threadpool
 
 from team_orchestrator import ContextStore, EventBus
 
-from . import workflow_runner
-from .session import PROGRESS_STEPS, EMSessionState, sessions
-
 load_dotenv()
+
+from . import workflow_runner  # noqa: E402
+from .session import PROGRESS_STEPS, EMSessionState, sessions  # noqa: E402
 
 _BASE_DIR = Path(__file__).resolve().parent
 

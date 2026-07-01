@@ -4,6 +4,7 @@ import json
 import os
 from datetime import datetime
 from anthropic import Anthropic
+from dotenv import load_dotenv
 
 from .state import BackendWorkflowState
 from .tools import (
@@ -12,6 +13,8 @@ from .tools import (
 )
 
 # LLM Configuration
+load_dotenv()
+
 MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
 client = Anthropic()
 

@@ -2,6 +2,7 @@
 
 import os
 from datetime import datetime
+from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
 from .state import (
     PoWorkflowState,
@@ -20,6 +21,8 @@ from .tools import (
     BacklogGroomingTool,
     JiraPopulationTool,
 )
+
+load_dotenv()
 
 llm = ChatAnthropic(
     model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"),

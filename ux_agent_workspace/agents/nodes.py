@@ -1,6 +1,7 @@
 """Agent nodes for UX Agent workflow."""
 
 import os
+from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
 from .state import UXWorkflowState
 from .tools import (
@@ -24,6 +25,8 @@ from team_contracts.schemas import (
     UXHandoff,
 )
 from team_contracts.schemas.ux_handoff import ComponentSpec, ComponentType
+
+load_dotenv()
 
 llm = ChatAnthropic(
     model=os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6"),

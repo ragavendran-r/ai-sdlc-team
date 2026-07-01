@@ -27,8 +27,10 @@ from starlette.concurrency import run_in_threadpool
 
 from team_orchestrator import ContextStore, EventBus
 
-from . import workflow_runner
-from .session import (
+load_dotenv()
+
+from . import workflow_runner  # noqa: E402
+from .session import (  # noqa: E402
     PROGRESS_STEPS,
     UXSessionState,
     configure_persistence,
@@ -37,8 +39,6 @@ from .session import (
     persist,
     sessions,
 )
-
-load_dotenv()
 
 _BASE_DIR = Path(__file__).resolve().parent
 
