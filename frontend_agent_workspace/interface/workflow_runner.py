@@ -13,7 +13,14 @@ from typing import Any, Dict, Optional
 
 from frontend_agent_workspace.agents import FrontendWorkflowState, compile_frontend_workflow_web
 
-from team_orchestrator import ContextStore, Event, EventBus, EventSeverity, EventType
+from team_orchestrator import (
+    ContextStore,
+    Event,
+    EventBus,
+    EventSeverity,
+    EventType,
+    workflow_trace_config,
+)
 
 from .session import FrontendSessionState
 
@@ -32,8 +39,8 @@ def _get_compiled():
     return _compiled
 
 
-def _config(session_id: str) -> Dict[str, Any]:
-    return {"configurable": {"thread_id": session_id}}
+def _config(session_id: str, phase: str = None) -> Dict[str, Any]:
+    return workflow_trace_config("frontend", session_id, "web", phase=phase)
 
 
 def _serialize(obj: Any) -> Any:
@@ -186,7 +193,7 @@ def _run_until_interrupt(
         # lose fields for dataclass states with non-JSON-serializable members
         # (datetime, Pydantic models), so we prefer the stream output.
         last_state: Optional[Any] = None
-        for step in compiled.stream(initial, _config(session.session_id)):
+        for step in compiled.stream(initial, _config(session.session_id, phase="run")):
             for node_name, node_output in step.items():
                 session.current_node = node_name
                 if node_name not in session.completed_nodes:
@@ -213,7 +220,7 @@ def approve(
 ) -> None:
     """Resume the paused workflow with components approved and capture the output."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="approve")
 
     compiled.update_state(config, {"components_approved": True})
     final = compiled.invoke(None, config)
@@ -260,7 +267,7 @@ def approve(
 def reject(session: FrontendSessionState, feedback: str) -> None:
     """Reject the current components and resume from component_scaffolding."""
     compiled = _get_compiled()
-    config = _config(session.session_id)
+    config = _config(session.session_id, phase="reject")
 
     compiled.update_state(
         config,
@@ -273,7 +280,7 @@ def reject(session: FrontendSessionState, feedback: str) -> None:
 def _resume_after_reject(session: FrontendSessionState) -> None:
     try:
         compiled = _get_compiled()
-        config = _config(session.session_id)
+        config = _config(session.session_id, phase="rerun")
         last_state: Optional[Any] = None
         for step in compiled.stream(None, config):
             for node_name, node_output in step.items():

@@ -3,6 +3,8 @@
 from typing import Any, Dict, List, Optional
 from dataclasses import dataclass
 
+from team_orchestrator.observability import traceable_tool
+
 
 @dataclass
 class ToolResult:
@@ -17,6 +19,7 @@ class ContextStoreTool:
     """Read from team context store."""
 
     @staticmethod
+    @traceable_tool("frontend.tool.context_store.read_ux_handoff")
     def read_ux_handoff(handoff_id: str) -> ToolResult:
         """
         Read UX handoff from context store.
@@ -37,6 +40,7 @@ class ContextStoreTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.context_store.read_api_contract")
     def read_api_contract(contract_id: str) -> ToolResult:
         """
         Read API contract from context store.
@@ -57,6 +61,7 @@ class ContextStoreTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.context_store.read_sprint_plan")
     def read_sprint_plan(sprint_id: str) -> ToolResult:
         """
         Read sprint plan context from context store.
@@ -77,6 +82,7 @@ class DesignSystemTool:
     """Access design system information."""
 
     @staticmethod
+    @traceable_tool("frontend.tool.design_system.read_tokens")
     def read_design_tokens() -> ToolResult:
         """
         Read design tokens from design system.
@@ -104,6 +110,7 @@ class DesignSystemTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.design_system.read_component_library")
     def read_component_library() -> ToolResult:
         """
         Read available components from design system library.
@@ -133,6 +140,7 @@ class CodeGenerationTool:
     """Helper for code generation."""
 
     @staticmethod
+    @traceable_tool("frontend.tool.component_scaffolding")
     def generate_tsx_boilerplate(
         component_name: str,
         props: Dict[str, str],
@@ -171,6 +179,7 @@ export const {component_name}: React.FC<{component_name}Props> = (props) => {{
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.test_generation")
     def generate_test_stub(
         component_name: str,
         test_type: str = "render",
@@ -208,6 +217,7 @@ class GitHubTool:
     """GitHub integration for PR creation and review."""
 
     @staticmethod
+    @traceable_tool("frontend.tool.github.create_pull_request")
     def create_pull_request(
         title: str,
         body: str,
@@ -237,6 +247,7 @@ class GitHubTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.github.post_review_comment")
     def post_review_comment(
         pr_number: int,
         comment: str,
@@ -265,6 +276,7 @@ class ValidationTool:
     """Validation helpers."""
 
     @staticmethod
+    @traceable_tool("frontend.tool.validation.tsx_syntax")
     def validate_tsx_syntax(tsx_code: str) -> ToolResult:
         """
         Validate TypeScript/TSX syntax.
@@ -284,6 +296,7 @@ class ValidationTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.validation.accessibility")
     def validate_accessibility(tsx_code: str) -> ToolResult:
         """
         Validate accessibility compliance.
@@ -304,6 +317,7 @@ class ValidationTool:
             return ToolResult(success=False, data=None, error=str(e))
 
     @staticmethod
+    @traceable_tool("frontend.tool.validation.design_tokens")
     def validate_design_tokens(token_usage: Dict[str, List[str]]) -> ToolResult:
         """
         Validate design token usage.

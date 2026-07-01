@@ -6,6 +6,8 @@ These are placeholder interfaces for real integrations later.
 from typing import Optional, Any, List
 from dataclasses import dataclass
 
+from team_orchestrator.observability import traceable_tool
+
 
 @dataclass
 class ToolResult:
@@ -24,6 +26,7 @@ class ContextStoreTool:
     """Tool for reading from team context store."""
 
     @staticmethod
+    @traceable_tool("em.tool.context_store.read_user_stories")
     def read_user_stories(sprint_id: Optional[str] = None) -> ToolResult:
         """
         Read user stories from context store.
@@ -49,6 +52,7 @@ class ContextStoreTool:
         )
 
     @staticmethod
+    @traceable_tool("em.tool.context_store.read_team_velocity")
     def read_team_velocity() -> ToolResult:
         """
         Read team's historical velocity from context store.
@@ -73,6 +77,7 @@ class ContextStoreTool:
         )
 
     @staticmethod
+    @traceable_tool("em.tool.context_store.read_leave_calendar")
     def read_leave_calendar() -> ToolResult:
         """
         Read upcoming leave/vacation from team calendar.
@@ -107,6 +112,7 @@ class JiraIntegrationTool:
     """Tool for Jira API integration."""
 
     @staticmethod
+    @traceable_tool("em.tool.jira.create_sprint")
     def create_jira_sprint(
         sprint_name: str,
         start_date: str,
@@ -146,6 +152,7 @@ class JiraIntegrationTool:
         )
 
     @staticmethod
+    @traceable_tool("em.tool.jira.assign_stories_to_sprint")
     def assign_stories_to_sprint(
         sprint_id: str,
         story_ids: List[str],
@@ -182,6 +189,7 @@ class JiraIntegrationTool:
         )
 
     @staticmethod
+    @traceable_tool("em.tool.jira.poll_sprint_status")
     def poll_jira_sprint_status(
         sprint_id: str,
         board_id: str = "DEFAULT",
@@ -231,6 +239,7 @@ class NotificationTool:
     """Tool for sending notifications to stakeholders."""
 
     @staticmethod
+    @traceable_tool("em.tool.notification.post_to_slack")
     def post_to_slack(
         channel: str,
         message: str,
@@ -267,6 +276,7 @@ class NotificationTool:
         )
 
     @staticmethod
+    @traceable_tool("em.tool.notification.send_email")
     def send_email(
         recipients: List[str],
         subject: str,

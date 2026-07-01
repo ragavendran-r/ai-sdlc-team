@@ -3,6 +3,8 @@
 from typing import Optional, Dict, Any
 from dataclasses import dataclass
 
+from team_orchestrator.observability import traceable_tool
+
 
 @dataclass
 class ToolResult:
@@ -21,6 +23,7 @@ class ContextStoreTool:
     """Tool for reading from context store."""
 
     @staticmethod
+    @traceable_tool("ux.tool.context_store.read_user_stories")
     def read_user_stories() -> ToolResult:
         """Read user stories from context store."""
         return ToolResult(
@@ -34,6 +37,7 @@ class ResearchTool:
     """Tool for accessing research data."""
 
     @staticmethod
+    @traceable_tool("ux.tool.research.read_docs")
     def read_research_docs() -> ToolResult:
         """Read user research documentation."""
         return ToolResult(
@@ -46,6 +50,7 @@ class ResearchTool:
         )
 
     @staticmethod
+    @traceable_tool("ux.tool.research.read_analytics")
     def read_analytics() -> ToolResult:
         """Read analytics data about user behavior."""
         return ToolResult(
@@ -67,6 +72,7 @@ class DesignSystemTool:
     """Tool for accessing design system information."""
 
     @staticmethod
+    @traceable_tool("ux.tool.design_system.read_components")
     def read_design_system_components() -> ToolResult:
         """Read available design system components."""
         return ToolResult(
@@ -84,6 +90,7 @@ class DesignSystemTool:
         )
 
     @staticmethod
+    @traceable_tool("ux.tool.design_system.read_docs")
     def read_design_system_docs() -> ToolResult:
         """Read design system documentation."""
         return ToolResult(
@@ -106,6 +113,7 @@ class FigmaIntegrationTool:
     """Tool for Figma API integration."""
 
     @staticmethod
+    @traceable_tool("ux.tool.figma.create_frame")
     def create_figma_frame(
         frame_name: str,
         parent_id: str = "DEFAULT",
@@ -129,6 +137,7 @@ class FigmaIntegrationTool:
         )
 
     @staticmethod
+    @traceable_tool("ux.tool.figma.add_annotation")
     def add_figma_annotation(
         frame_id: str,
         annotation_text: str,
@@ -161,6 +170,7 @@ class ContextStoreWriteTool:
     """Tool for writing to context store."""
 
     @staticmethod
+    @traceable_tool("ux.tool.context_store.write_handoff")
     def write_ux_handoff(
         handoff_path: str,
         handoff_data: Dict[str, Any],

@@ -1,6 +1,7 @@
 """LangGraph workflow for Backend Agent."""
 
 from langgraph.graph import StateGraph, END
+from team_orchestrator.observability import workflow_trace_config
 from .state import BackendWorkflowState
 from .nodes import (
     requirements_intake,
@@ -255,7 +256,10 @@ def run_backend_workflow(
         print("="*80)
 
     # Execute the workflow
-    final_state = compiled_workflow.invoke(initial_state)
+    final_state = compiled_workflow.invoke(
+        initial_state,
+        workflow_trace_config("backend", "cli", "cli", phase="run"),
+    )
 
     if verbose:
         print("\n" + "="*80)

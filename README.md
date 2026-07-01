@@ -223,6 +223,29 @@ export ANTHROPIC_API_KEY=sk-your-key-here
 
 See `.env.example` for 30+ configuration options.
 
+### LangSmith Observability
+
+LangSmith is the standard observability layer for this project. LangGraph
+workflow runs include consistent run names, tags, session metadata, and custom
+tool spans across the PO, EM, UX, Backend, and Frontend workspaces.
+
+```bash
+export LANGSMITH_TRACING=true
+export LANGSMITH_API_KEY=lsv2-your-key-here
+export LANGSMITH_PROJECT=ai-sdlc-team
+# Optional for self-hosted or regional endpoints
+export LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+```
+
+Trace payloads can include prompts, model responses, generated stories,
+backlog artifacts, UX handoffs, API contracts, and scaffolded component data.
+Use redaction outside local development when raw content should not be sent to
+LangSmith:
+
+```bash
+export LANGSMITH_REDACT_CONTENT=true
+```
+
 ## 🐳 Docker Commands
 
 ```bash

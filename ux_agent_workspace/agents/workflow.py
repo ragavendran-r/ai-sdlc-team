@@ -1,6 +1,7 @@
 """LangGraph workflow for UX Agent."""
 
 from langgraph.graph import StateGraph, END
+from team_orchestrator.observability import workflow_trace_config
 from .state import UXWorkflowState
 from .nodes import (
     story_intake,
@@ -139,7 +140,10 @@ def run_ux_workflow(verbose: bool = True) -> UXWorkflowState:
         print(" WORKFLOW EXECUTION STARTING")
         print("="*80)
 
-    final_state = compiled.invoke(initial_state)
+    final_state = compiled.invoke(
+        initial_state,
+        workflow_trace_config("ux", "cli", "cli", phase="run"),
+    )
 
     if verbose:
         print("\n" + "="*80)
